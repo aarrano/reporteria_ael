@@ -392,7 +392,7 @@ output_dir <- paste0("../Minuta x SLEP/", ano_proceso, "/", fecha_hoy, "/")
 i <- 1
 total <- length(nombre_sleps)
 sleps_fallidos <- character(0)
-for (s in nombre_sleps) {
+for (s in nombre_sleps[1]) {
   "Hacemos el print de qué SLEP se está generando"
   print(paste("Trabajando en el slep", s))
 
