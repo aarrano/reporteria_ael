@@ -731,7 +731,7 @@ temp_3_totales %>%
     ) %>%
     column_spec(1, bold = TRUE, color = "#0F4761", width = "4cm") %>%
     column_spec(2:ncol(temp_3_totales), width = "3.2cm") %>%
-    row_spec(0, bold = TRUE, color = "#0F4761", background = "#0F69B4") %>%
+    row_spec(0, bold = TRUE, color = "white", background = "#0F69B4") %>%
     row_spec(n_filas, bold = TRUE, color = "#0F4761") %>%
     add_footnote(
         paste0("Fuente: Visor Anótate en la lista, ", year_actual, "."),
@@ -788,7 +788,7 @@ Actualmente, todos los establecimientos del SLEP han gestionado sus vacantes pen
         column_spec(4, bold = TRUE, width = "1.2cm") %>%
         column_spec(5, width = "1.5cm") %>%
         column_spec(6, width = "1.5cm") %>%
-        row_spec(0, bold = TRUE, color = "#0F4761", background = "#0F69B4") %>%
+        row_spec(0, bold = TRUE, color = "white", background = "#0F69B4") %>%
         add_footnote(
             "La información actualizada se encuentra en el visor compartido",
             notation = "symbol",
@@ -884,7 +884,7 @@ if (!is.null(top_rbd) && nrow(as.data.frame(top_rbd)) > 0) {
         column_spec(3, width = "5cm") %>%
         column_spec(4, bold = TRUE, width = "2.5cm") %>%
         column_spec(5, width = "2cm") %>%
-        row_spec(0, bold = TRUE, color = "#0F4761", background = "#0F69B4") %>%
+        row_spec(0, bold = TRUE, color = "white", background = "#0F69B4") %>%
         add_footnote(
             paste0("Fuente: Visor Anótate en la lista, ", params$year_actual, "."),
             notation = "symbol",
