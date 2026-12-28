@@ -39,6 +39,7 @@ params:
   ael_actual: null
   year_actual: null
   n_total_sleps: null
+  mostrar_sobrematricula: false
   n_estudiantes_sobre: null
   n_rbd_sobre: null
   n_niveles_sobre: null
@@ -185,6 +186,7 @@ graf_lineas <- as_tibble(params$graf_lineas)
 ael_actual <- as_tibble(params$ael_actual)
 year_actual <- params$year_actual
 n_total_sleps <- params$n_total_sleps
+mostrar_sobrematricula <- isTRUE(params$mostrar_sobrematricula)
 ```
 
 <!-- # Estimadas Subdirecciones UATP y Encargadas/os SAE: -->
@@ -206,7 +208,7 @@ n_total_sleps <- params$n_total_sleps
 \vspace{-3mm}
 # Sobre el proceso de Anótate en la Lista
 
-Este reporte entrega información del proceso de regularización de matrícula a través de la plataforma **Anótate en la lista (AEL)**. El **AEL** hoy representa la **única** forma de obtener una matrícula durante el año en curso, hasta antes de iniciar el proceso de matrícula 2027. Los estudiantes que participan de este proceso, lo hacen por diversos motivos, desde no tener un establecimiento a comienzos del año escolar, cambios de comuna de residencia, u otros motivos. Por lo anterior, la gestión de las vacantes disponibles permiten proteger las trayectorias educativas de los estudiantes.
+Este reporte entrega información del proceso de regularización de matrícula a través de la plataforma **Anótate en la lista (AEL)**. El **AEL** hoy representa la **única** forma de obtener una matrícula para el año escolar `r year_actual`, hasta antes de iniciar el proceso de matrícula `r year_actual + 1`. Los estudiantes que participan de este proceso, lo hacen por diversos motivos, desde no tener un establecimiento a comienzos del año escolar, cambios de comuna de residencia, u otros motivos. Por lo anterior, la gestión de las vacantes disponibles permiten proteger las trayectorias educativas de los estudiantes.
 
 En este documento podrá encontrar información resumida y agregada a nivel de establecimiento, gráficos con el comportamiento en el tiempo de las **vacantes sin asignar**, tablas con el listado de establecimientos que no poseen cuentas activas para la gestión del AEL, listados de los establecimientos que deberían ser priorizados para mejorar la gestión y eficiencia del **Anótate en la lista**, entre otros.
 
@@ -304,6 +306,7 @@ halign title=center]
 `r delta_latex(params$n_ee_atrasados, params$n_ee_atrasados_prev, menor_es_mejor = TRUE)`
 
 \tcbitem[
+  raster multicolumn=2,
   colback=red!6!white,
   colframe=red!6!white,
   attach boxed title to top center={yshift=-2mm},
@@ -313,15 +316,17 @@ halign title=center]
 {\color{colorRojo}\fontsize{28}{32}\selectfont\bfseries\sffamily `r params$vas`}\\[1.5mm]
 `r delta_latex(params$vas, params$vas_prev, menor_es_mejor = TRUE)`
 
-\tcbitem[
-  colback=red!6!white,
-  colframe=red!6!white,
-  attach boxed title to top center={yshift=-2mm},
-  boxed title style={colback=colorRojo, arc=3mm, boxrule=0pt},
-  title={\color{white}Sin cuenta activa}
-]
-{\color{colorRojo}\fontsize{28}{32}\selectfont\bfseries\sffamily `r params$n_ee_sin_cuenta`}
+% \tcbitem[
+%   colback=red!6!white,
+%   colframe=red!6!white,
+%   attach boxed title to top center={yshift=-2mm},
+%   boxed title style={colback=colorRojo, arc=3mm, boxrule=0pt},
+%   title={\color{white}Sin cuenta activa}
+% ]
+% {\color{colorRojo}\fontsize{28}{32}\selectfont\bfseries\sffamily "--"}
 
+% Tarjeta de sobrematrícula: visible según mostrar_sobrematricula
+`r if (mostrar_sobrematricula) "\\iftrue" else "\\iffalse"`
 \tcbitem[
   raster multicolumn=2,
   colback=colorAlerta2!15!white,
@@ -339,107 +344,108 @@ halign title=center]
 {\small\sffamily EE con sobrematrícula}\\[1mm]
 {\color{colorAlerta2}\fontsize{28}{32}\selectfont\bfseries\sffamily `r params$n_rbd_sobre`}
 \end{minipage}
+\fi
 
 \end{tcbitemize}
 
 \newpage
-## Establecimientos sin cuentas activas
+<!-- ## Establecimientos sin cuentas activas -->
 
-Para una correcta gestión del **Anótate en la lista** es necesario que todos los establecimientos del SLEP `r params$slep` cumplan con mantener la información de contacto de Directores/as y Encargadas/os SAE actualizada en **SIGE**.
+<!-- Para una correcta gestión del **Anótate en la lista** es necesario que todos los establecimientos del SLEP `r params$slep` cumplan con mantener la información de contacto de Directores/as y Encargadas/os SAE actualizada en **SIGE**. -->
 
-La información de contacto es utilizada por el Mineduc para la creación de los usuarios, a través del envío de un mail automático a ambos actores, por lo que **si esta información se encuentra desactualizada en SIGE no es posible la creación de la cuenta**, y en consecuencia, no es posible gestionar las listas de espera, afectando el derecho a la educación de los postulantes.
+<!-- La información de contacto es utilizada por el Mineduc para la creación de los usuarios, a través del envío de un mail automático a ambos actores, por lo que **si esta información se encuentra desactualizada en SIGE no es posible la creación de la cuenta**, y en consecuencia, no es posible gestionar las listas de espera, afectando el derecho a la educación de los postulantes. -->
 
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
+<!-- ```{r} -->
+<!-- #| echo: false -->
+<!-- #| message: false -->
+<!-- #| warning: false -->
 
-aux_cuentas <- params$n_ee_sin_cuenta
-if (aux_cuentas != 0) {
-    porcentaje <- round(params$n_ee_sin_cuenta * 100 / params$n_ee, 1)
+<!-- aux_cuentas <- params$n_ee_sin_cuenta -->
+<!-- if (aux_cuentas != 0) { -->
+<!--     porcentaje <- round(params$n_ee_sin_cuenta * 100 / params$n_ee, 1) -->
 
-    knitr::asis_output(paste0(
-        "
-::: {.callout-important title=\"Alerta de establecimientos sin cuentas activas.\"}
-En su SLEP actualmente un **",
-        porcentaje,
-        "%** de sus establecimientos no poseen ninguna cuenta activa (Director/Encargado SAE).
-:::
-"
-    ))
-}
-```
+<!--     knitr::asis_output(paste0( -->
+<!--         " -->
+<!-- ::: {.callout-important title=\"Alerta de establecimientos sin cuentas activas.\"} -->
+<!-- En su SLEP actualmente un **", -->
+<!--         porcentaje, -->
+<!--         "%** de sus establecimientos no poseen ninguna cuenta activa (Director/Encargado SAE). -->
+<!-- ::: -->
+<!-- " -->
+<!--     )) -->
+<!-- } -->
+<!-- ``` -->
 
-A continuación se presenta la lista de establecimientos que no tienen cuenta activa para gestionar el AEL y su respectiva cantidad de estudiantes en lista de espera.
+<!-- A continuación se presenta la lista de establecimientos que no tienen cuenta activa para gestionar el AEL y su respectiva cantidad de estudiantes en lista de espera. -->
 
-1.  **Mail Director/Encargado SAE**: Mail registrado en SIGE al cual se envió el enlace para la creación de usuario.
-2.  **Fecha envío correo Director/Encargado SAE**: Fecha en que se envió el correo por parte de Mineduc para la creación de la cuenta.
+<!-- 1.  **Mail Director/Encargado SAE**: Mail registrado en SIGE al cual se envió el enlace para la creación de usuario. -->
+<!-- 2.  **Fecha envío correo Director/Encargado SAE**: Fecha en que se envió el correo por parte de Mineduc para la creación de la cuenta. -->
 
-**Nota 1:** Si la información de correo aparece en blanco, es porque en SIGE no hay un correo registrado para ese cargo.
+<!-- **Nota 1:** Si la información de correo aparece en blanco, es porque en SIGE no hay un correo registrado para ese cargo. -->
 
-**Nota 2:** Es posible que el correo enviado por Mineduc se aloje en la carpeta SPAM.
-
-
-```{r cuentas_slep}
-#| echo: false
-#| message: false
-#| warning: false
-#| results: "asis"
-
-if (nrow(listado_cuentas_table) == 0) {
-    cat(
-        "
-::: {.callout-tip title='Establecimientos con cuentas'}
-Actualmente, todos los establecimientos del SLEP cuentan con al menos un usuario activo en el sistema.
-:::
-"
-    )
-} else {
-    cat("\\begin{landscape}\n")
-
-    colnames(listado_cuentas_table) <- c(
-        "Establecimiento",
-        "Lista de espera",
-        "Mail Director",
-        "Mail encargado SAE",
-        "Fecha correo Director",
-        "Fecha correo SAE"
-    )
-
-    tbl <- listado_cuentas_table %>%
-    arrange(-`Lista de espera`) %>%
-    kbl(
-        caption = "Listado de EE sin cuentas activas (Ni director Ni encargado SAE).",
-        booktabs = TRUE,
-        longtable = TRUE,
-        linesep = "",
-        align = c("l", "c", "l", "l", "c", "c") 
-    ) %>%
-    kable_styling(
-        latex_options = c("HOLD_position", "repeat_header"),
-        font_size = 9
-    ) %>%
-    column_spec(1, width = "4cm") %>%
-    column_spec(2, bold = TRUE, width = "1.5cm") %>%
-    column_spec(3, width = "7cm") %>%
-    column_spec(4, width = "7cm") %>%
-    column_spec(5, width = "2cm") %>%
-    column_spec(6, width = "2cm") %>%
-    row_spec(0, bold = TRUE, color = "#0F4761", background = "white") %>%
-    add_footnote(
-        "La información actualizada se encuentra en el visor compartido",
-        notation = "symbol",
-        escape = FALSE
-    )
-
-    cat(knitr::knit_print(tbl))
-    cat("\\end{landscape}\n")
-}
-```
+<!-- **Nota 2:** Es posible que el correo enviado por Mineduc se aloje en la carpeta SPAM. -->
 
 
+<!-- ```{r cuentas_slep} -->
+<!-- #| echo: false -->
+<!-- #| message: false -->
+<!-- #| warning: false -->
+<!-- #| results: "asis" -->
 
-\newpage
+<!-- if (nrow(listado_cuentas_table) == 0) { -->
+<!--     cat( -->
+<!--         " -->
+<!-- ::: {.callout-tip title='Establecimientos con cuentas'} -->
+<!-- Actualmente, todos los establecimientos del SLEP cuentan con al menos un usuario activo en el sistema. -->
+<!-- ::: -->
+<!-- " -->
+<!--     ) -->
+<!-- } else { -->
+<!--     cat("\\begin{landscape}\n") -->
+
+<!--     colnames(listado_cuentas_table) <- c( -->
+<!--         "Establecimiento", -->
+<!--         "Lista de espera", -->
+<!--         "Mail Director", -->
+<!--         "Mail encargado SAE", -->
+<!--         "Fecha correo Director", -->
+<!--         "Fecha correo SAE" -->
+<!--     ) -->
+
+<!--     tbl <- listado_cuentas_table %>% -->
+<!--     arrange(-`Lista de espera`) %>% -->
+<!--     kbl( -->
+<!--         caption = "Listado de EE sin cuentas activas (Ni director Ni encargado SAE).", -->
+<!--         booktabs = TRUE, -->
+<!--         longtable = TRUE, -->
+<!--         linesep = "", -->
+<!--         align = c("l", "c", "l", "l", "c", "c")  -->
+<!--     ) %>% -->
+<!--     kable_styling( -->
+<!--         latex_options = c("HOLD_position", "repeat_header"), -->
+<!--         font_size = 9 -->
+<!--     ) %>% -->
+<!--     column_spec(1, width = "4cm") %>% -->
+<!--     column_spec(2, bold = TRUE, width = "1.5cm") %>% -->
+<!--     column_spec(3, width = "7cm") %>% -->
+<!--     column_spec(4, width = "7cm") %>% -->
+<!--     column_spec(5, width = "2cm") %>% -->
+<!--     column_spec(6, width = "2cm") %>% -->
+<!--     row_spec(0, bold = TRUE, color = "#0F4761", background = "white") %>% -->
+<!--     add_footnote( -->
+<!--         "La información actualizada se encuentra en el visor compartido", -->
+<!--         notation = "symbol", -->
+<!--         escape = FALSE -->
+<!--     ) -->
+
+<!--     cat(knitr::knit_print(tbl)) -->
+<!--     cat("\\end{landscape}\n") -->
+<!-- } -->
+<!-- ``` -->
+
+
+
+<!-- \newpage -->
 ## Estado de las Vacantes sin Asignar
 
 ::: callout-caution
@@ -698,8 +704,11 @@ temp_3 <- temp_3 %>%
     ) %>%
     rename(Comuna = comuna)
 
-temp_3 <- temp_3 %>%
-    mutate(`Variación entre mediciones` = .[[2]] - .[[3]])
+# En el primer corte del proceso no hay medición anterior con que comparar
+if (ncol(temp_3) >= 3) {
+    temp_3 <- temp_3 %>%
+        mutate(`Variación entre mediciones` = .[[2]] - .[[3]])
+}
 
 temp_3_totales <- temp_3 %>%
     adorn_totals(where = "row", fill = "Total")
@@ -712,15 +721,16 @@ temp_3_totales %>%
         booktabs = TRUE,
         longtable = FALSE,
         linesep = "",
-        align = c("l", "c", "c", "c")
+        align = c("l", rep("c", ncol(temp_3_totales) - 1))
     ) %>%
     kable_styling(
         latex_options = c("striped", "HOLD_position"),
         stripe_color = "#F0F4FA",
         font_size = 10,
-        full_width = TRUE
+        full_width = FALSE
     ) %>%
-    column_spec(1, bold = TRUE, color = "#0F4761") %>%
+    column_spec(1, bold = TRUE, color = "#0F4761", width = "4cm") %>%
+    column_spec(2:ncol(temp_3_totales), width = "3.2cm") %>%
     row_spec(0, bold = TRUE, color = "#0F4761", background = "#0F69B4") %>%
     row_spec(n_filas, bold = TRUE, color = "#0F4761") %>%
     add_footnote(
@@ -770,7 +780,7 @@ Actualmente, todos los establecimientos del SLEP han gestionado sus vacantes pen
             latex_options = c("striped", "HOLD_position", "repeat_header"),
             stripe_color = "#F0F4FA",
             font_size = 9,
-            full_width = TRUE
+            full_width = FALSE
         ) %>%
         column_spec(1, width = "2cm") %>%
         column_spec(2, width = "1cm") %>%
@@ -787,11 +797,14 @@ Actualmente, todos los establecimientos del SLEP han gestionado sus vacantes pen
 }
 ```
 
+```{asis sobrematricula_intro, echo=mostrar_sobrematricula}
 # Sobrematrícula
 
 Un nivel educativo se considera **sobrematrículado** cuando la matrícula actual supera la capacidad declarada por el establecimiento, es decir, cuando las vacantes disponibles son negativas. Esta condición señala problemas en la asignación de estudiantes a través de las listas de espera, y constituye un foco prioritario de monitoreo para el SLEP, especialmente cuando no existe una justificación para dicha situación, como por ejemplo, un sobrecupo u otras situaciones particulares. Esta sección se añade como un modo de prevención ante fiscalizaciones de la Superintendencia de Educación.
+```
 
 ```{r sobrematricula_resumen}
+#| eval: !expr mostrar_sobrematricula
 #| echo: false
 #| message: false
 #| warning: false
@@ -835,6 +848,7 @@ Más de un cuarto de los establecimientos del SLEP presentan sobrematrícula. Se
 ```
 
 ```{r sobrematricula_top_rbd}
+#| eval: !expr mostrar_sobrematricula
 #| echo: false
 #| message: false
 #| warning: false
@@ -863,7 +877,7 @@ if (!is.null(top_rbd) && nrow(as.data.frame(top_rbd)) > 0) {
             latex_options = c("striped", "HOLD_position"),
             stripe_color = "#F0F4FA",
             font_size = 9,
-            full_width = TRUE
+            full_width = FALSE
         ) %>%
         column_spec(1, width = "3cm") %>%
         column_spec(2, width = "1.2cm") %>%

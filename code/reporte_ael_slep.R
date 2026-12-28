@@ -25,8 +25,15 @@ pacman::p_load(
   quarto
 )
 
-year_actual <- year(today())
-year_esperado <- 2026L
+# Año del proceso AEL. Define maestro, carpeta de salida y textos del reporte.
+# Debe ser igual al ano_proceso de los códigos del traspaso
+ano_proceso <- 2027L
+
+# La sobrematrícula se muestra en cortes desde esta fecha, y solo si en al menos esta
+# proporción de niveles las vacantes ya son cupos menos matrícula. Antes de eso, las
+# vacantes negativas no reflejan matrícula sobre la capacidad
+fecha_inicio_sobrematricula <- as.Date(paste0(ano_proceso, "-03-01"))
+CUADRE_MINIMO <- 0.95
 
 # Config comparación KPI: se compara la última medición contra la anterior (P5)
 N_MEDICIONES_COMPARA <- 2L
@@ -34,13 +41,13 @@ N_MEDICIONES_COMPARA <- 2L
 loadfonts(device = "win", quiet = TRUE)
 ## Creacion carpetas
 fecha_hoy <- format(Sys.Date(), "%y%m%d")  # "260316"
-carpeta <- paste0("./Minuta x SLEP/", year_actual, "/", fecha_hoy, "/")
+carpeta <- paste0("./Minuta x SLEP/", ano_proceso, "/", fecha_hoy, "/")
 if (!dir.exists(carpeta)) dir.create(carpeta, recursive = TRUE)
 
 ## Pathways ---
 
 #Acceso al maestro del AEL
-link_maestro <- paste0("D:/Alonso.Arrano/OneDrive - Dirección de Educación Pública/2024/SAE - Anotate en la lista - traspaso/output/maestro/df_maestro_ael_", year_actual, ".csv")
+link_maestro <- paste0("D:/Alonso.Arrano/OneDrive - Dirección de Educación Pública/2024/SAE - Anotate en la lista - traspaso/output/maestro/df_maestro_ael_", ano_proceso, ".csv")
 
 #Acceso al ultimo AEL
 link_1 <- "D:/Alonso.Arrano/OneDrive - Dirección de Educación Pública/2024/SAE - Anotate en la lista - traspaso/output/"
@@ -84,14 +91,19 @@ df_cuentas <- df_cuentas %>%
 
 ## Trabajando información ----
 
-# Añadimos un recordatorio para que avise el código si nos equivocamos en la cantidad de SLEP
-cat("Chequeando estado de actualización del código...")
-if (year_actual != year_esperado) {
+# El maestro y el visualizador deben ser del mismo corte. Si no, el reporte mezclaría procesos
+cat("Chequeando que el maestro y el visualizador sean del mismo corte...")
+corte_maestro <- max(df_ael$fecha_corte_info)
+corte_visualizador <- max(ael_t$fecha_corte_info)
+
+if (corte_maestro != corte_visualizador) {
   stop(
-    "❌ Debes actualizar el código para que la generación de reportes incluya a los SLEP que están en su primer año de instalación."
+    "❌ El maestro ", ano_proceso, " llega al ", corte_maestro,
+    " y el visualizador al ", corte_visualizador,
+    ". Revisa ano_proceso o vuelve a correr el traspaso."
   )
 } else {
-  message("\n✅ El código se encuentra actualizado para los SLEP en régimen.")
+  message("\n✅ Maestro y visualizador corresponden al corte ", corte_maestro)
 }
 
 # SLEP en régimen
@@ -198,11 +210,29 @@ sobrematricula_slep <- df_ael %>%
   ) %>%
   mutate(
     ratio_sobre_lista_espera = if_else(
-      lista_espera_total > 0,
+      lista_espera_total != 0,
       round(n_estudiantes_sobre / lista_espera_total, 2),
-      NA_real_
+      0
     )
   )
+
+# Proporción de niveles donde las vacantes son cupos menos matrícula. En 2026 fue
+# menor a 50% hasta el 23 de marzo y 100% desde el 30 de marzo
+cuadre_vacantes <- mean(
+  ael_t$vacantes_referenciales == ael_t$cupos_declarados - ael_t$matricula_actual,
+  na.rm = TRUE
+)
+
+# Define si la sección aparece en el reporte
+mostrar_sobrematricula <- fecha_ultima_actualización >= fecha_inicio_sobrematricula &
+  cuadre_vacantes >= CUADRE_MINIMO
+
+message(
+  "Sobrematrícula ", if (mostrar_sobrematricula) "visible" else "oculta",
+  ": corte ", fecha_ultima_actualización, " (se muestra desde ",
+  fecha_inicio_sobrematricula, ") y vacantes cuadradas en ",
+  round(cuadre_vacantes * 100), "% de los niveles (mínimo ", CUADRE_MINIMO * 100, "%)"
+)
 
 "Nivel educativo más afectado por SLEP (mayor sobrematrícula absoluta)."
 nivel_mas_afectado_slep <- df_ael %>%
@@ -358,7 +388,7 @@ detalle_media <- leer_detalle_media(link_detalle, HOJA_DETALLE_NOMBRE, COLS_DETA
 fecha_archivo = format(fecha_ultima_actualización, "%Y%m%d")
 # LOOP por SLEP ----
 #pilotaje = c(6,7,10,11,15,22,24)
-output_dir <- paste0("../Minuta x SLEP/", year_actual, "/", fecha_hoy, "/")
+output_dir <- paste0("../Minuta x SLEP/", ano_proceso, "/", fecha_hoy, "/")
 i <- 1
 total <- length(nombre_sleps)
 sleps_fallidos <- character(0)
@@ -397,9 +427,10 @@ for (s in nombre_sleps) {
   vas <- indicadores_slep %>% pull(`Vacantes sin asignar`)
 
   ## Valores del periodo anterior para variación de KPI ----
+  # NULL si no hay medición anterior: quarto no acepta NA como parámetro
   prev_slep <- indicadores_prev %>% filter(nombre_slep == s)
-  n_ee_atrasados_prev <- if (nrow(prev_slep) == 1) prev_slep$ee_atrasados_prev else NA_integer_
-  vas_prev <- if (nrow(prev_slep) == 1) prev_slep$vas_prev else NA_integer_
+  n_ee_atrasados_prev <- if (nrow(prev_slep) == 1) prev_slep$ee_atrasados_prev else NULL
+  vas_prev <- if (nrow(prev_slep) == 1) prev_slep$vas_prev else NULL
 
   nombre <- s
 
@@ -476,8 +507,9 @@ for (s in nombre_sleps) {
         vas_prev = vas_prev,
         glosario = tabla_glosario,
         ael_actual = ael_actual,
-        year_actual = year_actual,
+        year_actual = ano_proceso,
         n_total_sleps = total,
+        mostrar_sobrematricula = mostrar_sobrematricula,
         n_estudiantes_sobre = n_estudiantes_sobre,
         n_rbd_sobre = n_rbd_sobre,
         n_niveles_sobre = n_niveles_sobre,
